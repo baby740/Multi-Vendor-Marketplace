@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vendor Control Room</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+    <nav>
+        <span>👨‍💼 Vendor Central Control Desk</span>
+        <div>
+            <a href="products.html">Check Live Store</a>
+            <a href="#" onclick="localStorage.clear(); window.location.href='index.html';" style="color: #ef5350;">Exit Dashboard</a>
+        </div>
+    </nav>
+    <div class="container">
+        <h2>Add & Publish Puthiya Item Live</h2>
+        <form id="productForm">
+            <label>Product Name / Title</label>
+            <input type="text" id="pTitle" placeholder="e.g., Wireless Headset Pro" required>
+            
+            <label>Product Specifications / Description</label>
+            <textarea id="pDesc" placeholder="Enter specifications summaries..." rows="4" required></textarea>
+            
+            <label>Market Price Value ($)</label>
+            <input type="number" id="pPrice" placeholder="Price value amount" required>
+            
+            <button type="submit">Publish Product Live to Store</button>
+        </form>
+    </div>
+    <script>
+        if(!localStorage.getItem('token') || localStorage.getItem('role') !== 'vendor') {
+            alert('Security Restriction: Vendors access channel only.');
+            window.location.href = 'index.html';
+        }
+        document.getElementById('productForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const token = localStorage.getItem('token');
+            const res = await fetch('http://localhost:5000/api/products', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    title: document.getElementById('pTitle').value,
+                    description: document.getElementById('pDesc').value,
+                    price: document.getElementById('pPrice').value
+                })
+            });
+            if(res.status === 201) {
+                alert('Success: Product has been updated dynamically in MongoDB!');
+                window.location.href = 'products.html';
+            } else {
+                const errorData = await res.json();
+                alert('Upload failed: ' + errorData.msg);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ultimate Multi-Vendor E-Commerce Platform</title>
+    <style>
+        /* CSS Variables for Dynamic Dark Mode / Light Mode */
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --nav-bg: #1e293b;
+            --border-color: #cccccc;
+            --sub-text: #666666;
+        }
+        [data-theme="dark"] {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --nav-bg: #0f172a;
+            --border-color: #334155;
+            --sub-text: #94a3b8;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            transition: background 0.3s, color 0.3s;
+        }
+        
+        /* Navigation Header */
+        nav {
+            background-color: var(--nav-bg);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        nav .logo {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        nav .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        /* ADVANCED FEATURE 1: Dark Mode Toggle Button Style */
+        .theme-toggle-btn {
+            background: #334155;
+            color: #f1c40f;
+            border: none;
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        /* Layout Framework */
+        .main-layout {
+            max-width: 1300px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        /* Updated Search wrapper to hold the Voice Button */
+        .search-filter-section {
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            margin-bottom: 25px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .search-container-box {
+            flex: 2;
+            display: flex;
+            position: relative;
+            align-items: center;
+        }
+        .search-input {
+            width: 100%;
+            padding: 10px 45px 10px 10px;
+            font-size: 0.95rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--card-bg);
+            color: var(--text-color);
+        }
+        
+        /* ADVANCED FEATURE 4: Voice Search Button CSS Selector */
+        .voice-search-trigger {
+            position: absolute;
+            right: 10px;
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #ed9220;
+            padding: 5px;
+        }
+        .voice-active {
+            animation: pulse-ring 1.2s infinite;
+            background-color: rgba(237, 146, 32, 0.2);
+            border-radius: 50%;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(237, 146, 32, 0.5); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(237, 146, 32, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(237, 146, 32, 0); }
+        }
+
+        .sort-select {
+            flex: 1;
+            padding: 10px;
+            font-size: 0.95rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--card-bg);
+            color: var(--text-color);
+            cursor: pointer;
+        }
+
+        .content-container { display: table; width: 100%; }
+        .products-column { display: table-cell; width: 73%; vertical-align: top; padding-right: 2%; }
+        .cart-column { display: table-cell; width: 25%; vertical-align: top; }
+
+        /* Catalog Grid & Box Style Cards */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 20px;
+        }
+        .product-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .product-image {
+            width: 100%;
+            height: 160px;
+            object-fit: contain;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 12px;
+            background: #fff;
+        }
+        .product-title { font-size: 1.15rem; font-weight: bold; margin: 4px 0; }
+        .stars-container { color: #f1c40f; margin: 4px 0; }
+        .product-price { font-size: 1.1rem; color: #b12704; font-weight: bold; margin: 4px 0; }
+        .product-seller { font-size: 0.85rem; color: var(--sub-text); margin-bottom: 12px; }
+        
+        .btn-container { display: flex; gap: 8px; margin-bottom: 12px; }
+        .btn { padding: 8px 12px; border: none; border-radius: 3px; cursor: pointer; font-weight: bold; font-size: 0.85rem; flex: 1; }
+        .btn-cart { background-color: #f0c14b; border: 1px solid #a88734; color: #111; }
+        .btn-buy { background-color: #ed9220; color: white; }
+        
+        /* Review Text Layout */
+        .review-section { border-top: 1px dashed var(--border-color); padding-top: 8px; margin-top: 8px; }
+        .review-title { font-size: 0.8rem; font-weight: bold; margin-bottom: 4px; }
+        .review-list { font-size: 0.75rem; max-height: 50px; overflow-y: auto; padding-left: 12px; margin-bottom: 6px; color: var(--sub-text); }
+        .review-input-group { display: flex; gap: 4px; }
+        .review-input { flex: 1; padding: 4px 6px; font-size: 0.75rem; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); border-radius: 3px; }
+        .btn-review { background-color: #1e293b; color: white; border: none; padding: 4px 6px; font-size: 0.7rem; border-radius: 3px; cursor: pointer; }
+
+        /* Basket Sidebar UI Container */
+        .cart-sidebar {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 20px;
+        }
+        .cart-header {
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-bottom: 2px solid #ed9220;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .cart-items-list { list-style: none; padding: 0; margin: 0; max-height: 180px; overflow-y: auto; }
+        .cart-item { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 6px 0; border-bottom: 1px solid var(--border-color); }
+        
+        /* ADVANCED FEATURE 2: Coupon Management Box CSS */
+        .coupon-wrapper {
+            margin-top: 15px;
+            padding: 10px 0;
+            border-top: 1px solid var(--border-color);
+        }
+        .coupon-input-group { display: flex; gap: 5px; margin-top: 5px; }
+        .coupon-input { flex: 1; padding: 6px; font-size: 0.8rem; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-color); border-radius: 3px; }
+        .btn-coupon { background-color: #10b981; color: white; border: none; padding: 6px 10px; font-size: 0.8rem; border-radius: 3px; cursor: pointer; font-weight: bold; }
+        
+        .cart-total-box { margin-top: 12px; padding-top: 10px; border-top: 2px solid var(--border-color); font-size: 1.05rem; font-weight: bold; display: flex; justify-content: space-between; }
+        .btn-checkout { background-color: #ed9220; color: white; width: 100%; padding: 10px; border: none; border-radius: 4px; font-weight: bold; margin-top: 12px; cursor: pointer; }
+
+        /* ADVANCED FEATURE 3: Live Help Support Floating Widget Chat Module UI */
+        .chat-widget-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            font-family: Arial, sans-serif;
+        }
+        .chat-launcher-bubble {
+            width: 55px;
+            height: 55px;
+            background-color: #ed9220;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.6rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .chat-window-board {
+            width: 300px;
+            height: 380px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            position: absolute;
+            bottom: 70px;
+            right: 0;
+        }
+        .chat-header-bar { background: #1e293b; color: white; padding: 12px; font-weight: bold; font-size: 0.9rem; display: flex; justify-content: space-between; }
+        .chat-logs-area { flex: 1; padding: 10px; overflow-y: auto; font-size: 0.8rem; display: flex; flex-direction: column; gap: 8px; background: var(--bg-color); }
+        .chat-msg { padding: 6px 10px; border-radius: 6px; max-width: 80%; word-wrap: break-word; }
+        .msg-bot { background: #e2e8f0; color: #1e293b; align-self: flex-start; }
+        .msg-user { background: #ed9220; color: white; align-self: flex-end; }
+        .chat-input-row { display: flex; border-top: 1px solid var(--border-color); padding: 5px; background: var(--card-bg); }
+        .chat-text-field { flex: 1; border: 1px solid var(--border-color); padding: 6px; font-size: 0.8rem; border-radius: 3px; background: var(--card-bg); color: var(--text-color); }
+        .btn-chat-send { background: #1e293b; color: white; border: none; padding: 6px 10px; margin-left: 4px; border-radius: 3px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <span class="logo">🛒 Multi-Vendor Marketplace Pro</span>
+        <div class="nav-right">
+            <!-- ADVANCED FEATURE 1: Theme Switcher Trigger Element -->
+            <button class="theme-toggle-btn" onclick="toggleThemeSystem()">🌙 Dark Mode</button>
+            <a href="index.html">Register</a>
+            <a href="vendor-dashboard.html">Vendor Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="main-layout">
+        
+        <!-- Filter Engine Input Wrapper with Added Microphone -->
+        <div class="search-filter-section">
+            <div class="search-container-box">
+                <input type="text" id="searchBar" class="search-input" placeholder="🔍 Search product catalog dynamically..." onkeyup="filterAndSortProducts()">
+                <!-- VOICE TRIGGER ELEMENT -->
+                <button id="voiceBtn" class="voice-search-trigger" onclick="startVoiceSearch()" title="Search with your voice">🎤</button>
+            </div>
+            <select id="priceSorter" class="sort-select" onchange="filterAndSortProducts()">
+                <option value="default">Sort by Price</option>
+                <option value="lowToHigh">Price: Low to High</option>
+                <option value="highToLow">Price: High to Low</option>
+            </select>
+        </div>
+
+        <div class="content-container">
+            <div class="products-column">
+                <h2 style="margin-top: 0;">Live Vendor Products Catalogue</h2>
+                <div id="products-grid-container" class="products-grid"></div>
+            </div>
+
+            <!-- Basket Column Summary Panel -->
+            <div class="cart-column">
+                <div class="cart-sidebar">
+                    <div class="cart-header">
+                        <span>Shopping Basket</span>
+                        <span id="cart-count-badge" style="background: #b12704; color:white; font-size:0.8rem; padding: 2px 8px; border-radius:10px;">0</span>
+                    </div>
+                    <ul id="cart-items-wrapper" class="cart-items-list">
+                        <li style="color:#888; font-size:0.85rem; text-align:center; padding: 20px 0;">Your basket is empty.</li>
+                    </ul>
+
+                    <!-- ADVANCED FEATURE 2: Coupon Redemption UI Section -->
+                    <div class="coupon-wrapper">
+                        <label style="font-size:0.8rem; font-weight:bold; color:var(--sub-text);">Have a Promo Code? (Try: OFFER20)</label>
+                        <div class="coupon-input-group">
+                            <input type="text" id="couponInput" class="coupon-input" placeholder="Enter coupon code">
+                            <button class="btn-coupon" onclick="applyDiscountCoupon()">Apply</button>
+                        </div>
+                        <div id="couponStatusMessage" style="font-size:0.75rem; margin-top:4px; font-weight:bold;"></div>
+                    </div>
+
+                    <div class="cart-total-box">
+                        <span>Total Payable:</span>
+                        <span id="cart-total-amount">₹0</span>
+                    </div>
+                    <button class="btn-checkout" onclick="checkoutCart()">Proceed to Checkout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADVANCED FEATURE 3: Floating Live Chat Support Widget Component Layout -->
+    <div class="chat-widget-container">
+        <div class="chat-launcher-bubble" onclick="toggleChatWindowBox()">💬</div>
+        <div class="chat-window-board" id="chatWindow">
+            <div class="chat-header-bar">
+                <span>🤖 Instant Marketplace Help Desk</span>
+                <span style="cursor:pointer;" onclick="toggleChatWindowBox()">✖</span>
+            </div>
+            <div class="chat-logs-area" id="chatLogs">
+                <div class="chat-msg msg-bot">Hello there! Welcome to Marketplace Help Hub. How can I assist you with your order today?</div>
+            </div>
+            <div class="chat-input-row">
+                <input type="text" id="chatInputField" class="chat-text-field" placeholder="Type a message..." onkeypress="handleChatKeyPair(event)">
+                <button class="btn-chat-send" onclick="sendUserChatMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allProductsRawData = [
+            { _id: "mock-1", title: "Premium Work Laptop", price: 45000 },
+            { _id: "mock-2", title: "Smart Watch Elite", price: 5500 },
+            { _id: "mock-3", title: "Sports Running Shoes", price: 2400 }
+        ];
+        let reviewsStorage = {};
+        let shoppingCartState = [];
+        let discountMultiplier = 1.0; 
+
+        // ADVANCED FEATURE 4: Native HTML5 Web Speech Recognition Engine API Handler
+        function startVoiceSearch() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert("🎤 Web Speech API is not supported in this browser. Try Chrome!");
+                return;
+            }
+
+            const recognition = new SpeechRecognition();
+            const voiceBtn = document.getElementById('voiceBtn');
+            const searchBar = document.getElementById('searchBar');
+
+            recognition.onstart = function() {
+                voiceBtn.classList.add('voice-active');
+                searchBar.placeholder = "Listening... Speak now 🎙️";
+            };
+
+            recognition.onspeechend = function() {
+                recognition.stop();
+                voiceBtn.classList.remove('voice-active');
+                searchBar.placeholder = "🔍 Search product catalog dynamically...";
+            };
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                searchBar.value = transcript;
+                filterAndSortProducts(); // Instantly filters catalog based on spoken audio input!
+            };
+
+            recognition.onerror = function(event) {
+                voiceBtn.classList.remove('voice-active');
+                searchBar.placeholder = "🔍 Search product catalog dynamically...";
+                console.error("Speech Error:", event.error);
+            };
+
+            recognition.start();
+        }
+
+        // ADVANCED FEATURE 1: Theme Switcher State Handler
+        function toggleThemeSystem() {
+            const body = document.documentElement;
+            const currentTheme = body.getAttribute('data-theme');
+            const toggleBtn = document.querySelector('.theme-toggle-btn');
+            
+            if (currentTheme === 'dark') {
+                body.removeAttribute('data-theme');
+                toggleBtn.innerHTML = "🌙 Dark Mode";
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                toggleBtn.innerHTML = "☀️ Light Mode";
+            }
+        }
+
+        // ADVANCED FEATURE 2: Coupon calculation processor
+        function applyDiscountCoupon() {
+            const code = document.getElementById('couponInput').value.trim().toUpperCase();
+            const statusMsg = document.getElementById('couponStatusMessage');
+            
+            if(shoppingCartState.length === 0) {
+                statusMsg.style.color = "red";
+                statusMsg.innerText = "Add items to basket before applying coupon!";
+                return;
+            }
+
+            if(code === "OFFER20") {
+                discountMultiplier = 0.80; 
+                statusMsg.style.color = "green";
+                statusMsg.innerText = "Success: 20% Promo discount applied successfully!";
+            } else {
+                discountMultiplier = 1.0;
+                statusMsg.style.color = "red";
+                statusMsg.innerText = "Invalid Coupon Code! Please check syntax.";
+            }
+            updateShoppingCartUI();
+        }
+
+        // ADVANCED FEATURE 3: Chat window presentation switcher
+        function toggleChatWindowBox() {
+            const chatWin = document.getElementById('chatWindow');
+            chatWin.style.display = (chatWin.style.display === 'flex') ? 'none' : 'flex';
+        }
+
+        function handleChatKeyPair(e) { if(e.key === 'Enter') sendUserChatMessage(); }
+
+        function sendUserChatMessage() {
+            const inputField = document.getElementById('chatInputField');
+            const userText = inputField.value.trim();
+            if(!userText) return;
+
+            const logs = document.getElementById('chatLogs');
+            logs.innerHTML += `<div class="chat-msg msg-user">${userText}</div>`;
+            inputField.value = '';
+            logs.scrollTop = logs.scrollHeight;
+
+            setTimeout(() => {
+                let botReply = "That's interesting! For order queries, please submit the checkout form and our dispatch manager will email you directly.";
+                const lowerTxt = userText.toLowerCase();
+                if(lowerTxt.includes('discount') || lowerTxt.includes('coupon') || lowerTxt.includes('offer')) {
+                    botReply = "Tip: Use promo code 'OFFER20' in your Shopping Basket sidebar panel to avail a 20% reduction!";
+                } else if(lowerTxt.includes('hello') || lowerTxt.includes('hi')) {
+                    botReply = "Hello! How can I guide your vendor store experience today?";
+                } else if(lowerTxt.includes('price') || lowerTxt.includes('laptop')) {
+                    botReply = "All standard items listed under catalog display final retail prices inclusive of marketplace service duties.";
+                }
+                logs.innerHTML += `<div class="chat-msg msg-bot">${botReply}</div>`;
+                logs.scrollTop = logs.scrollHeight;
+            }, 800);
+        }
+
+        function getImageByProductTitle(title) {
+            const name = title.toLowerCase();
+            if (name.includes('laptop') || name.includes('computer')) return "https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=400&auto=format&fit=crop";
+            if (name.includes('phone') || name.includes('mobile') || name.includes('iphone')) return "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&auto=format&fit=crop";
+            if (name.includes('watch')) return "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&auto=format&fit=crop";
+            if (name.includes('shoe') || name.includes('sneaker')) return "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&auto=format&fit=crop";
+            return "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&auto=format&fit=crop"; 
+        }
+
+        async function loadMarketplaceApp() {
+            renderProductGridList(allProductsRawData);
+            try {
+                const response = await fetch('http://localhost:5000/api/products');
+                if (response.ok) {
+                    let data = await response.json();
+                    if (data && data.length > 0) {
+                        allProductsRawData = data.map(p => ({
+                            _id: p._id || Math.random().toString(),
+                            title: p.title || 'Product Item',
+                            price: parseFloat(p.price) || 0
+                        }));
+                        renderProductGridList(allProductsRawData);
+                    }
+                }
+            } catch (err) {
+                console.log("Running on safe local catalog fallback mode perfectly.");
+            }
+        }
+
+        function renderProductGridList(productsList) {
+            const gridContainer = document.getElementById('products-grid-container');
+            gridContainer.innerHTML = '';
+            if(productsList.length === 0) {
+                gridContainer.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--sub-text);">No items found.</div>`;
+                return;
+            }
+            productsList.forEach(prod => {
+                const imgUrl = getImageByProductTitle(prod.title);
+                const inputId = `input-${prod._id}`;
+                const listId = `list-${prod._id}`;
+                let reviewItemsHtml = `<li>Verified Buyer: Highly reliable product quality!</li>`;
+                if(reviewsStorage[prod._id]) {
+                    reviewsStorage[prod._id].forEach(r => { reviewItemsHtml += `<li>User: ${r}</li>`; });
+                }
+                gridContainer.innerHTML += `
+                    <div class="product-card">
+                        <div>
+                            <img class="product-image" src="${imgUrl}" alt="${prod.title}">
+                            <div class="product-title">${prod.title}</div>
+                            <div class="stars-container">★★★★☆ <span style="color:var(--sub-text); font-size:0.75rem;">(4.3 / 5)</span></div>
+                            <div class="product-price">₹${prod.price}</div>
+                            <div class="product-seller">Seller: ABC Store</div>
+                        </div>
+                        <div>
+                            <div class="btn-container">
+                                <button class="btn btn-cart" onclick="addProductToBasketCart('${prod.title}', ${prod.price})">Add to Cart</button>
+                                <button class="btn btn-buy" onclick="buyItemInstant('${prod.title}', ${prod.price})">Buy Now</button>
+                            </div>
+                            <div class="review-section">
+                                <div class="review-title">Reviews Feedback:</div>
+                                <ul class="review-list" id="${listId}">${reviewItemsHtml}</ul>
+                                <div class="review-input-group">
+                                    <input type="text" class="review-input" id="${inputId}" placeholder="Write feedback...">
+                                    <button class="btn-review" onclick="submitProductReview('${prod._id}', '${inputId}', '${listId}')">Post</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function submitProductReview(productId, inputId, listId) {
+            const inputElement = document.getElementById(inputId);
+            const feedbackVal = inputElement.value.trim();
+            if(!feedbackVal) return;
+            if(!reviewsStorage[productId]) reviewsStorage[productId] = [];
+            reviewsStorage[productId].push(feedbackVal);
+            inputElement.value = '';
+            const listWrapper = document.getElementById(listId);
+            let updatedList = `<li>Verified Buyer: Highly reliable product quality!</li>`;
+            reviewsStorage[productId].forEach(r => { updatedList += `<li>User: ${r}</li>`; });
+            listWrapper.innerHTML = updatedList;
+        }
+
+        function filterAndSortProducts() {
+            const query = document.getElementById('searchBar').value.toLowerCase().trim();
+            const sortMode = document.getElementById('priceSorter').value;
+            let filtered = allProductsRawData.filter(p => p.title.toLowerCase().includes(query));
+            if(sortMode === 'lowToHigh') filtered.sort((a, b) => a.price - b.price);
+            else if(sortMode === 'highToLow') filtered.sort((a, b) => b.price - a.price);
+            renderProductGridList(filtered);
+        }
+
+        function addProductToBasketCart(itemTitle, itemPrice) {
+            shoppingCartState.push({ title: itemTitle, price: itemPrice });
+            updateShoppingCartUI();
+        }
+
+        function updateShoppingCartUI() {
+            const itemsWrapper = document.getElementById('cart-items-wrapper');
+            const totalText = document.getElementById('cart-total-amount');
+            const countBadge = document.getElementById('cart-count-badge');
+            countBadge.innerText = shoppingCartState.length;
+            if(shoppingCartState.length === 0) {
+                itemsWrapper.innerHTML = `<li style="color:#888; font-size:0.85rem; text-align:center; padding: 20px 0;">Your basket is empty.</li>`;
+                totalText.innerText = "₹0";
+                discountMultiplier = 1.0;
+                document.getElementById('couponStatusMessage').innerText = '';
+                document.getElementById('couponInput').value = '';
+                return;
+            }
+            let listAccumulatorHtml = '';
+            let totalSumCounter = 0;
+            shoppingCartState.forEach(item => {
+                totalSumCounter += item.price;
+                listAccumulatorHtml += `<li class="cart-item"><span>📦 ${item.title}</span><span style="font-weight:bold; color:#b12704;">₹${item.price}</span></li>`;
+            });
+            itemsWrapper.innerHTML = listAccumulatorHtml;
+            totalText.innerText = `₹${Math.round(totalSumCounter * discountMultiplier)}`;
+        }
+
+        function buyItemInstant(title, price) { alert(`Proceeding to instant checkout gateway for:\n${title} - Total: ₹${price}`); }
+        function checkoutCart() {
+            if(shoppingCartState.length === 0) { alert("Your shopping basket is currently empty!"); return; }
+            alert(`🎉 Order Placed Successfully!\nThank you for shopping.`);
+            shoppingCartState = [];
+            updateShoppingCartUI();
+        }
+
+        loadMarketplaceApp();
+    </script>
+</body>
+</html>
